@@ -5,7 +5,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-
 # Define the supported relationship levels.
 OrbitLevel = Literal["inner", "middle", "outer"]
 
