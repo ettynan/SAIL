@@ -3,7 +3,14 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models import Base
@@ -20,6 +27,14 @@ class Post(Base):
     # Name of the PostgreSQL table represented by this model.
     __tablename__ = "posts"
 
+    # Restrict post visibility to the five supported audience levels.
+    __table_args__ = (
+        CheckConstraint(
+            "audience IN ('only_me', 'inner', 'middle', 'outer', 'public')",
+            name="ck_post_audience",
+        ),
+    )
+
     # Primary key used internally to uniquely identify each post.
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -33,6 +48,12 @@ class Post(Base):
     # Store the text content of the post.
     content: Mapped[str] = mapped_column(
         Text,
+        nullable=False,
+    )
+
+    # Store the audience explicitly selected by the author.
+    audience: Mapped[str] = mapped_column(
+        String(10),
         nullable=False,
     )
 
@@ -62,7 +83,7 @@ class Post(Base):
         back_populates="posts",
     )
 
-    # Allow SQLAlchemy to access comments and reactions associated with this post.
+    # Access comments and reactions associated with this post.
     comments: Mapped[list["Comment"]] = relationship(
         "Comment",
         back_populates="post",
